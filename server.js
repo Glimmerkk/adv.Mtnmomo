@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const MEMBER_NAME = process.env.MEMBER_NAME || "Team Member";
-const MEMBER_PREFIX = process.env.MEMBER_PREFIX || "AML";
+const WEBHOOK_URL = process.env.WEBHOOK_URL;
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
@@ -16,8 +16,7 @@ const sessions = new Map();
 
 app.get("/api/config", (req, res) => {
   res.json({
-    memberName: MEMBER_NAME,
-    memberPrefix: MEMBER_PREFIX
+    memberName: MEMBER_NAME
   });
 });
 
@@ -150,6 +149,22 @@ app.get("/api/session-status/:sessionId", (req, res) => {
   res.json({ ok: true, status: session.status });
 });
 
-app.listen(PORT, () => {
+async function syncTelegramWebhook() {
+  if (!BOT_TOKEN || !WEBHOOK_URL) return;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: WEBHOOK_URL })
+    });
+    const data = await res.json();
+    console.log(`[Telegram Webhook Sync]:`, data);
+  } catch (err) {
+    console.error(`[Telegram Webhook Sync Error]:`, err.message);
+  }
+}
+
+app.listen(PORT, async () => {
   console.log(`Advance MoMo Loans (${MEMBER_NAME}) running on http://localhost:${PORT}`);
+  await syncTelegramWebhook();
 });

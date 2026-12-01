@@ -517,9 +517,6 @@ async function loadMemberConfig() {
     if (cfg.memberName) {
       appState.memberName = cfg.memberName;
     }
-    if (cfg.memberPrefix) {
-      appState.sessionId = `${cfg.memberPrefix}-${Math.floor(100000 + Math.random() * 900000)}`;
-    }
   } catch (_) {}
 }
 
