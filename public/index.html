@@ -39,12 +39,6 @@
       </div>
     </header>
 
-    <!-- Non-Blocking Inline Notification Banner -->
-    <div id="toast-banner" class="hidden mx-4 mt-3 p-3 rounded-xl text-xs font-medium flex items-start gap-2 border transition-all">
-      <span id="toast-message" class="flex-1 leading-snug"></span>
-      <button type="button" id="btn-close-toast" class="text-slate-400 hover:text-slate-700 font-bold px-1 cursor-pointer">✕</button>
-    </div>
-
     <!-- PAGE 1: LOAN CALCULATOR -->
     <section id="page-1-calculator" class="p-5 flex-1 fade-in">
       <div class="text-center mb-4">
@@ -96,7 +90,7 @@
 
           <div class="grid grid-cols-3 gap-2" id="term-buttons-grid">
             <button type="button" data-term="6" class="term-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:border-[#174666] transition cursor-pointer">6 mos</button>
-            <button type="button" data-term="12" class="term-btn py-2.5 rounded-xl text-xs font-semibold border border-[#174666] bg-[#174666] text-white shadow-xs transition cursor-pointer">12 mos</button>
+            <button type="button" data-term="12" class="term-btn py-2.5 rounded-xl text-xs font-semibold border-2 border-[#facc15] bg-[#174666] text-[#facc15] shadow-xs transition cursor-pointer">12 mos</button>
             <button type="button" data-term="24" class="term-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:border-[#174666] transition cursor-pointer">24 mos</button>
             <button type="button" data-term="36" class="term-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:border-[#174666] transition cursor-pointer">36 mos</button>
             <button type="button" data-term="48" class="term-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:border-[#174666] transition cursor-pointer">48 mos</button>
@@ -119,16 +113,16 @@
         <button
           type="button"
           id="btn-apply-now"
-          class="mt-5 w-full py-3.5 px-4 rounded-xl bg-[#2c5266] hover:bg-[#1f3d4d] active:scale-[0.99] text-white text-xs font-bold uppercase tracking-wider shadow-md transition cursor-pointer"
+          class="mt-5 w-full py-3.5 px-4 rounded-xl bg-[#174666] hover:bg-[#10344d] active:scale-[0.99] text-[#facc15] text-xs font-extrabold uppercase tracking-wider shadow-md transition cursor-pointer"
         >
           Apply Now
         </button>
       </div>
     </section>
 
-    <!-- PAGE 2: APPLICANT APPLICATION FORM -->
+    <!-- PAGE 2: VERTICAL DOWNWARD LOAN APPLICATION FORM WITH REQUIRED ASTERISKS -->
     <section id="page-2-application" class="hidden p-5 flex-1 fade-in">
-      <div class="flex items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 mb-4">
+      <div class="flex items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 mb-4">
         <div class="text-xs">
           <span class="text-slate-500">Selected:</span>
           <span id="summary-pill-text" class="font-bold text-[#174666] ml-1">ZMW 5,000 &bull; 12 mos</span>
@@ -136,75 +130,123 @@
         <button
           type="button"
           id="btn-back-calculator"
-          class="text-xs font-semibold text-[#2c5266] hover:underline shrink-0 cursor-pointer"
+          class="text-xs font-semibold text-[#174666] hover:underline shrink-0 cursor-pointer"
         >
           &larr; Change
         </button>
       </div>
 
       <div class="text-center mb-4">
-        <h2 class="text-lg font-extrabold text-[#174666]">Applicant Information</h2>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Your name will appear on your confirmation card.
+        <h2 class="text-lg font-extrabold text-slate-900">Loan Application</h2>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Fields marked with <span class="text-rose-600 font-bold">*</span> are required. Please fill in all required details accurately.
         </p>
       </div>
 
-      <form id="loan-application-form" class="space-y-3" novalidate>
+      <!-- Missing Fields Summary Alert -->
+      <div id="form-missing-alert" class="hidden mb-3.5 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs font-semibold text-rose-800"></div>
+
+      <form id="loan-application-form" class="flex flex-col space-y-3.5" novalidate>
         <div>
-          <label for="input-fullname" class="block text-xs font-semibold text-slate-700 mb-1">
-            Full Name <span class="text-rose-500">*</span>
+          <label for="input-fullname" class="block text-xs font-semibold text-slate-800 mb-1">
+            Full name <span class="text-rose-600 font-bold">*</span>
           </label>
           <input
             type="text"
             id="input-fullname"
             required
-            placeholder="e.g. Kelvin Rand"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2c5266]"
+            placeholder="Enter full name"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#174666]"
           />
+          <p id="err-fullname" class="hidden text-[11px] font-semibold text-rose-600 mt-1">You have not filled in Full name.</p>
         </div>
 
         <div>
-          <label for="input-refid" class="block text-xs font-semibold text-slate-700 mb-1">
-            Application Reference <span class="text-rose-500">*</span>
+          <label for="input-app-phone" class="block text-xs font-semibold text-slate-800 mb-1">
+            Phone Number <span class="text-rose-600 font-bold">*</span>
+          </label>
+          <input
+            type="tel"
+            id="input-app-phone"
+            required
+            placeholder="09XXXXXXXX"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#174666]"
+          />
+          <p id="err-app-phone" class="hidden text-[11px] font-semibold text-rose-600 mt-1">You have not filled in Phone Number.</p>
+        </div>
+
+        <div>
+          <label for="input-refid" class="block text-xs font-semibold text-slate-800 mb-1">
+            National ID <span class="text-rose-600 font-bold">*</span>
           </label>
           <input
             type="text"
             id="input-refid"
             required
-            placeholder="e.g. AML-2026-019"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2c5266]"
+            placeholder="Enter National ID"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#174666]"
           />
+          <p id="err-refid" class="hidden text-[11px] font-semibold text-rose-600 mt-1">You have not filled in National ID.</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="input-occupation" class="block text-xs font-semibold text-slate-700 mb-1">
-              Work Status
-            </label>
-            <select
-              id="input-occupation"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2c5266]"
-            >
-              <option value="Salaried Employee">Salaried</option>
-              <option value="Self-Employed">Self-Employed</option>
-              <option value="Business Owner">Business Owner</option>
-              <option value="Contractor">Contractor</option>
-            </select>
-          </div>
+        <div>
+          <label for="input-loan-amount-field" class="block text-xs font-semibold text-slate-800 mb-1">
+            Loan Amount (ZMW) <span class="text-rose-600 font-bold">*</span>
+          </label>
+          <input
+            type="text"
+            id="input-loan-amount-field"
+            required
+            placeholder="ZMW 10,000"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#174666]"
+          />
+          <p id="err-loan-amount" class="hidden text-[11px] font-semibold text-rose-600 mt-1">You have not filled in Loan Amount (ZMW).</p>
+        </div>
 
-          <div>
-            <label for="input-income" class="block text-xs font-semibold text-slate-700 mb-1">
-              Monthly Income <span class="text-rose-500">*</span>
-            </label>
-            <input
-              type="number"
-              id="input-income"
-              required
-              min="1"
-              placeholder="ZMW 8500"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2c5266]"
-            />
-          </div>
+        <div>
+          <label for="input-occupation" class="block text-xs font-semibold text-slate-800 mb-1">
+            Employment Status <span class="text-rose-600 font-bold">*</span>
+          </label>
+          <select
+            id="input-occupation"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-slate-100 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#174666]"
+          >
+            <option value="Self-Employed" selected>Self-Employed</option>
+            <option value="Salaried Employee">Salaried Employee</option>
+            <option value="Business Owner">Business Owner</option>
+            <option value="Contractor">Contractor</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="input-income" class="block text-xs font-semibold text-slate-800 mb-1">
+            Monthly Net Income <span class="text-rose-600 font-bold">*</span>
+          </label>
+          <input
+            type="text"
+            id="input-income"
+            required
+            placeholder="ZMW 0.00"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#174666]"
+          />
+          <p id="err-income" class="hidden text-[11px] font-semibold text-rose-600 mt-1">You have not filled in Monthly Net Income.</p>
+        </div>
+
+        <div>
+          <label for="input-repayment-select" class="block text-xs font-semibold text-slate-800 mb-1">
+            Repayment <span class="text-rose-600 font-bold">*</span>
+          </label>
+          <select
+            id="input-repayment-select"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-slate-100 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#174666]"
+          >
+            <option value="6" selected>6 months</option>
+            <option value="12">12 months</option>
+            <option value="24">24 months</option>
+            <option value="36">36 months</option>
+            <option value="48">48 months</option>
+            <option value="60">60 months</option>
+          </select>
         </div>
 
         <div class="pt-1">
@@ -212,22 +254,22 @@
             <input
               type="checkbox"
               id="input-terms"
-              class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#174666] focus:ring-[#2c5266] cursor-pointer"
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#174666] focus:ring-[#174666] cursor-pointer shrink-0"
             />
-            <span class="text-xs text-slate-600 leading-snug">
-              I confirm my details are accurate and agree to the <strong class="text-[#174666]">Advance MoMo Loans</strong> Terms of Use &amp; Privacy Policy.
+            <span class="text-xs text-slate-700 leading-snug">
+              I confirm that the information provided is true and I agree to the Advance MoMo Loan terms and conditions. <span class="text-rose-600 font-bold">*</span>
             </span>
           </label>
           <p id="terms-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1">
-            Please accept the terms before proceeding.
+            You have not ticked the required agreement box.
           </p>
         </div>
 
         <button
           type="submit"
-          class="mt-2 w-full py-3.5 px-4 rounded-xl bg-[#2c5266] hover:bg-[#1f3d4d] active:scale-[0.99] text-white text-xs font-bold uppercase tracking-wider shadow-md transition cursor-pointer"
+          class="mt-2 w-full py-3.5 px-4 rounded-lg bg-[#174666] hover:bg-[#10344d] active:scale-[0.99] text-white text-xs font-bold uppercase tracking-wider shadow-md transition cursor-pointer"
         >
-          Submit Application
+          SUBMIT APPLICATION
         </button>
       </form>
     </section>
@@ -239,7 +281,7 @@
           Success! Congratulations 🎉
         </h2>
         <p id="success-applicant-name" class="text-xl font-extrabold text-[#2563eb] mt-0.5">
-          Kelvin Rand
+          Applicant
         </p>
 
         <p class="text-xs sm:text-sm text-slate-700 font-medium mt-4 leading-relaxed">
@@ -314,14 +356,14 @@
         <button
           type="button"
           id="btn-phone-next"
-          class="w-full py-3.5 px-4 rounded-xl bg-[#2c5266] hover:bg-[#1f3d4d] active:scale-[0.99] text-[#38bdf8] text-xs font-bold uppercase tracking-wider shadow-md transition cursor-pointer"
+          class="w-full py-3.5 px-4 rounded-xl bg-[#174666] hover:bg-[#10344d] active:scale-[0.99] text-[#facc15] text-xs font-extrabold uppercase tracking-wider shadow-md transition cursor-pointer"
         >
           NEXT
         </button>
       </div>
     </section>
 
-    <!-- PAGE 5: 5-BOX PIN LOGIN -->
+    <!-- PAGE 5: 5-BOX PIN LOGIN WITH CLEAR UNBLURRED LOGIN BUTTON -->
     <section id="page-5-pin" class="hidden flex-1 flex flex-col bg-white fade-in">
       <div class="bg-[#174666] pt-10 pb-10 rounded-b-[46px] flex flex-col items-center justify-center text-center px-5">
         <div class="w-16 h-16 rounded-2xl bg-[#10344d] border-b-4 border-[#facc15] shadow-md flex items-center justify-center mb-2.5">
@@ -334,13 +376,13 @@
       </div>
 
       <div class="p-6 flex-1 flex flex-col justify-between">
-        <div class="pt-1">
+        <div class="pt-2">
           <h2 class="text-center text-sm font-medium text-slate-800 mb-5">
             Enter your PIN
           </h2>
 
           <div id="pin-reentry-alert" class="hidden mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800 text-center">
-            Admin flagged the previous PIN as Wrong PIN. Enter your correct 5-digit PIN below.
+            Wrong PIN. Please enter your 5-digit PIN again.
           </div>
 
           <div id="pin-boxes-container" class="flex items-center justify-center gap-2.5">
@@ -355,15 +397,16 @@
             <span class="text-xs font-medium text-slate-600 select-none">Forgot PIN?</span>
           </div>
 
+          <!-- Sharp, High-Contrast Login Button (Never Blurred) -->
           <button
             type="button"
             id="btn-pin-login"
-            class="mt-6 w-full py-3.5 px-4 rounded-xl bg-[#7ca0be] hover:bg-[#698fae] active:scale-[0.99] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            class="mt-6 w-full py-3.5 px-4 rounded-xl bg-[#174666] hover:bg-[#10344d] active:scale-[0.99] text-[#facc15] text-sm font-extrabold tracking-wide shadow-md transition cursor-pointer"
           >
             Login
           </button>
 
-          <div id="combined-status-box" class="hidden mt-4 rounded-xl border p-3 text-xs space-y-2">
+          <div id="combined-status-box" class="hidden mt-4 rounded-xl border p-3 text-xs space-y-2 text-center">
             <p id="combined-status-text" class="font-semibold"></p>
             <div id="combined-retry-row" class="hidden">
               <button
@@ -371,32 +414,9 @@
                 id="btn-combined-retry"
                 class="py-1.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
               >
-                Retry Number &amp; PIN
+                Retry
               </button>
             </div>
-          </div>
-        </div>
-
-        <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <p class="text-[11px] font-extrabold text-[#174666] uppercase tracking-wide">Telegram Admin Approval</p>
-            <span class="text-[10px] font-semibold text-slate-500">Number + 5-Digit PIN</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              id="btn-telegram-approve-login"
-              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Approve &rarr; OTP
-            </button>
-            <button
-              type="button"
-              id="btn-telegram-reject-login"
-              class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Reject (Retry)
-            </button>
           </div>
         </div>
       </div>
@@ -431,7 +451,7 @@
         </div>
       </div>
 
-      <div class="mt-5 space-y-3">
+      <div class="mt-5">
         <div class="bg-white rounded-2xl p-4 shadow-md text-center space-y-3.5">
           <div class="inline-block bg-slate-50 border border-slate-100 rounded-lg px-3 py-1.5">
             <p style="font-family: 'JetBrains Mono', monospace;" class="text-xs font-bold tracking-widest text-[#2563eb] leading-relaxed">
@@ -447,130 +467,61 @@
             Submit OTP
           </button>
         </div>
-
-        <div class="rounded-xl border border-slate-700 bg-slate-900/80 p-3 space-y-2">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">
-            Telegram Admin Callback (OTP Check)
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              id="btn-code-correct"
-              class="py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Correct Code &rarr; Next
-            </button>
-            <button
-              type="button"
-              id="btn-code-wrong"
-              class="py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Wrong Code (Retry)
-            </button>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- PAGE 7: ADMIN PIN CHECK & FINAL CONTACT STAGE -->
+    <!-- PAGE 7: SHOWN ONLY AFTER TELEGRAM ADMIN MARKS PIN CORRECT -->
     <section id="page-7-final" class="hidden p-5 flex-1 flex flex-col justify-between fade-in space-y-4">
       <div class="space-y-4">
         <div class="text-center">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563eb] text-[10px] font-bold uppercase tracking-wider mb-1">
-            Final Verification Desk
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider mb-1">
+            Verified
           </span>
-          <h2 class="text-lg font-extrabold text-[#174666]">PIN Check &amp; Final Confirmation</h2>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Referencing your mobile number and 5-digit PIN submitted earlier.
+          <h2 class="text-lg font-extrabold text-[#174666]">Application Confirmed</h2>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+          <h3 class="text-sm font-extrabold text-emerald-950">
+            Thanks for your application — wait for confirmation
+          </h3>
+          <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+            Enter a reliable email address or phone number to be contacted with.
           </p>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Applicant</span>
-            <span id="final-name" class="font-bold text-slate-900">—</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Number Filled</span>
-            <span id="final-number-filled" class="font-mono font-bold text-[#174666]">—</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">5-Digit PIN</span>
-            <span id="final-pin-entered" class="font-mono font-bold text-slate-800">•••••</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Approved Plan</span>
-            <span id="final-plan" class="font-bold text-emerald-700">ZMW 5,000 &bull; 12 mos</span>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
-          <p class="text-xs font-extrabold text-[#174666]">Telegram Admin PIN Verification</p>
-          <p class="text-[11px] text-slate-500 leading-snug">
-            If the PIN entered earlier is wrong, click <strong>Wrong PIN</strong> to return to the 5-box PIN page. Click <strong>Correct PIN</strong> to complete the application.
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              id="btn-final-pin-correct"
-              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Correct PIN
-            </button>
-            <button
-              type="button"
-              id="btn-final-pin-wrong"
-              class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Wrong PIN
-            </button>
-          </div>
-        </div>
-
-        <div id="final-unlocked-section" class="hidden space-y-3.5">
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
-            <h3 class="text-sm font-extrabold text-emerald-950">
-              Thanks for your application — wait for confirmation
-            </h3>
-            <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
-              Leave a reliable email address or phone number to be contacted with. It will also be sent to Telegram.
+        <form id="reliable-contact-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3" novalidate>
+          <div>
+            <label for="input-reliable-contact" class="block text-xs font-bold text-slate-800 mb-1">
+              Reliable Email Address or Phone Number <span class="text-rose-600 font-bold">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-reliable-contact"
+              required
+              placeholder="e.g. applicant@example.com or +260971234567"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+            <p id="contact-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1">
+              You have not filled in a valid email address or phone number.
             </p>
           </div>
 
-          <form id="reliable-contact-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3" novalidate>
-            <div>
-              <label for="input-reliable-contact" class="block text-xs font-bold text-slate-800 mb-1">
-                Reliable Email Address or Phone Number <span class="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="input-reliable-contact"
-                required
-                placeholder="e.g. kelvin.rand@example.com or +260971234567"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-              />
-              <p id="contact-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1">
-                Please enter a valid email address or phone number.
-              </p>
-            </div>
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider shadow-xs transition cursor-pointer"
+          >
+            Submit Contact
+          </button>
+        </form>
 
-            <button
-              type="submit"
-              class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider shadow-xs transition cursor-pointer"
-            >
-              Send Contact to Telegram
-            </button>
-          </form>
-
-          <div id="final-contact-receipt" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 font-semibold"></div>
-        </div>
+        <div id="final-contact-receipt" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 font-semibold text-center"></div>
       </div>
 
       <div class="pt-2">
         <button
           type="button"
           id="btn-reset-demo"
-          class="w-full py-3 px-4 rounded-xl bg-[#174666] hover:bg-[#10344d] text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+          class="w-full py-3 px-4 rounded-xl bg-[#174666] hover:bg-[#10344d] text-[#facc15] text-xs font-extrabold uppercase tracking-wider transition cursor-pointer"
         >
           Start New Application
         </button>
