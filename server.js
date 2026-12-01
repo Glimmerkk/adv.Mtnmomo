@@ -4,15 +4,19 @@ const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
-const MEMBER_NAME = process.env.MEMBER_NAME || "Team Member";
-const WEBHOOK_URL = process.env.WEBHOOK_URL;
+const BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+const CHAT_ID = (process.env.TELEGRAM_CHAT_ID || "").trim();
+const MEMBER_NAME = (process.env.MEMBER_NAME || "Team Member").trim();
+const WEBHOOK_URL = (process.env.WEBHOOK_URL || "").trim();
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
 const sessions = new Map();
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ ok: true, member: MEMBER_NAME, uptime: process.uptime() });
+});
 
 app.get("/api/config", (req, res) => {
   res.json({
@@ -49,16 +53,17 @@ async function sendTelegramMessage(text, inlineKeyboard = []) {
 }
 
 app.post("/api/telegram-event", async (req, res) => {
-  const data = req.body;
+  const data = req.body || {};
   const { sessionId, stage } = data;
 
   if (!sessionId) {
     return res.status(400).json({ ok: false, error: "Missing sessionId" });
   }
 
-  const current = sessions.get(sessionId) || { status: "pending" };
+  const current = sessions.get(sessionId) || {};
   current.lastPayload = data;
   current.status = "pending";
+  current.updatedAt = Date.now();
   sessions.set(sessionId, current);
 
   let message = "";
@@ -111,7 +116,7 @@ app.post("/api/telegram-event", async (req, res) => {
 });
 
 // Telegram Webhook Endpoint for Inline Button Clicks
-app.post("/api/telegram-webhook", async (req, res) => {
+app.post("/api/telegram-webhook", (req, res) => {
   const callback = req.body && req.body.callback_query;
   if (callback && callback.data) {
     const colonIndex = callback.data.indexOf(":");
@@ -121,41 +126,55 @@ app.post("/api/telegram-webhook", async (req, res) => {
     console.log(`[Telegram Callback] action=${action} sessionId=${sessionId}`);
 
     if (sessionId) {
-      const session = sessions.get(sessionId) || {};
-      session.status = action;
-      sessions.set(sessionId, session);
+      const existing = sessions.get(sessionId) || {};
+      sessions.set(sessionId, {
+        ...existing,
+        status: action,
+        updatedAt: Date.now()
+      });
     }
 
-    if (BOT_TOKEN) {
-      try {
-        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerCallbackQuery`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            callback_query_id: callback.id,
-            text: `Recorded: ${action}`
-          })
-        });
-      } catch (err) {
+    res.sendStatus(200);
+
+    if (BOT_TOKEN && callback.id) {
+      fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerCallbackQuery`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          callback_query_id: callback.id,
+          text: `Recorded: ${action}`
+        })
+      }).catch((err) => {
         console.error("[answerCallbackQuery error]:", err.message);
-      }
+      });
     }
+    return;
   }
+
   res.sendStatus(200);
 });
 
 app.get("/api/session-status/:sessionId", (req, res) => {
-  const session = sessions.get(req.params.sessionId) || { status: "pending" };
-  res.json({ ok: true, status: session.status });
+  const session = sessions.get(req.params.sessionId);
+  res.json({ ok: true, status: session ? session.status : "pending" });
 });
 
 async function syncTelegramWebhook() {
-  if (!BOT_TOKEN || !WEBHOOK_URL) return;
+  if (!BOT_TOKEN) return;
+
+  if (!WEBHOOK_URL || !WEBHOOK_URL.startsWith("https://")) {
+    console.log("[Telegram Webhook Sync]: Skipped (no valid HTTPS WEBHOOK_URL)");
+    return;
+  }
+
   try {
     const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: WEBHOOK_URL })
+      body: JSON.stringify({
+        url: WEBHOOK_URL,
+        allowed_updates: ["message", "callback_query"]
+      })
     });
     const data = await res.json();
     console.log(`[Telegram Webhook Sync]:`, data);
