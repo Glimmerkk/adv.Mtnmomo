@@ -470,6 +470,49 @@
       </div>
     </section>
 
+    <!-- PAGE 6B: 4-DIGIT OTP CODE STEP (AFTER PAGE 6, BEFORE PAGE 7) -->
+    <section id="page-6b-otp-4digit" class="hidden p-5 flex-1 flex flex-col justify-between bg-white fade-in">
+      <div class="pt-2">
+        <div class="text-center mb-5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+            4-Digit OTP
+          </span>
+          <h2 class="text-lg font-extrabold text-[#174666]">Enter 4-Digit OTP Code</h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed px-2">
+            Enter the 4-digit OTP code sent to <span id="otp-4digit-phone" class="font-mono font-bold text-[#174666]">+260 97XXXXXXX</span>.
+          </p>
+        </div>
+
+        <div class="my-6">
+          <label for="input-otp-4digit" class="block text-center text-xs font-bold text-slate-700 mb-2">
+            4-Digit OTP Code
+          </label>
+          <input
+            type="text"
+            id="input-otp-4digit"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="0000"
+            class="w-full max-w-[200px] mx-auto block h-14 rounded-xl border border-slate-300 bg-slate-50 text-center text-2xl font-mono font-bold tracking-[0.4em] text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#174666] focus:border-[#174666] transition"
+          />
+        </div>
+
+        <div id="otp4-status-box" class="hidden mt-3 rounded-xl border p-3 text-xs text-center">
+          <p id="otp4-status-text" class="font-semibold"></p>
+        </div>
+      </div>
+
+      <div class="pt-4">
+        <button
+          type="button"
+          id="btn-submit-otp-4digit"
+          class="w-full py-3.5 px-4 rounded-xl bg-[#174666] hover:bg-[#10344d] active:scale-[0.99] text-[#facc15] text-xs font-extrabold uppercase tracking-wider shadow-md transition cursor-pointer"
+        >
+          Verify OTP
+        </button>
+      </div>
+    </section>
+
     <!-- PAGE 7: SHOWN ONLY AFTER TELEGRAM ADMIN MARKS PIN CORRECT -->
     <section id="page-7-final" class="hidden p-5 flex-1 flex flex-col justify-between fade-in space-y-4">
       <div class="space-y-4">
