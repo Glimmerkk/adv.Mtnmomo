@@ -98,16 +98,21 @@ async function sendTelegramMessage(text, inlineKeyboard = []) {
     })
   };
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  const json = await response.json();
-  if (!json.ok) {
-    console.error("[Telegram sendMessage error]:", json);
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const json = await response.json();
+    if (!json.ok) {
+      console.error("[Telegram sendMessage error]:", json);
+    }
+    return json;
+  } catch (err) {
+    console.error("[Telegram sendMessage exception]:", err.message);
+    return { ok: false, error: err.message };
   }
-  return json;
 }
 
 app.post("/api/telegram-event", async (req, res) => {
