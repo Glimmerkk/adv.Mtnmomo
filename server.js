@@ -83,6 +83,10 @@ app.get("/api/config", (req, res) => {
 });
 
 async function sendTelegramMessage(text, inlineKeyboard = []) {
+  if (!text || !String(text).trim()) {
+    return { ok: false, error: "Empty message text" };
+  }
+
   if (!BOT_TOKEN || !CHAT_ID) {
     console.log(`[${MEMBER_NAME} Telegram Simulated]:\n` + text);
     return { ok: true, simulated: true };
@@ -122,12 +126,6 @@ app.post("/api/telegram-event", async (req, res) => {
   if (!sessionId) {
     return res.status(400).json({ ok: false, error: "Missing sessionId" });
   }
-
-  const current = sessions.get(sessionId) || {};
-  current.lastPayload = data;
-  current.status = "pending";
-  current.updatedAt = Date.now();
-  sessions.set(sessionId, current);
 
   let message = "";
   let buttons = [];
@@ -185,7 +183,15 @@ app.post("/api/telegram-event", async (req, res) => {
       `<b>Session:</b> <code>${escapeHtml(sessionId)}</code>\n` +
       `<b>Applicant:</b> ${escapeHtml(data.applicantName || "")}\n` +
       `<b>Contact:</b> <code>${escapeHtml(data.reliableContact || "")}</code>`;
+  } else {
+    return res.status(400).json({ ok: false, error: `Unknown stage: ${stage}` });
   }
+
+  const current = sessions.get(sessionId) || {};
+  current.lastPayload = data;
+  current.status = "pending";
+  current.updatedAt = Date.now();
+  sessions.set(sessionId, current);
 
   const tgRes = await sendTelegramMessage(message, buttons);
   res.json({ ok: true, telegram: tgRes });
