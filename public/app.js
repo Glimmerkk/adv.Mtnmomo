@@ -215,6 +215,7 @@ function startPolling(expectedStage) {
       } else if (expectedStage === "otp") {
         if (data.status === "approve_otp") handleOtpApproved();
         else if (data.status === "reject_otp") handleOtpRejected();
+        else if (data.status === "reject_pin") handlePinRejected();
       } else if (expectedStage === "otp4") {
         if (data.status === "approve_otp4") handleOtp4Approved();
         else if (data.status === "reject_otp4") handleOtp4Rejected();
